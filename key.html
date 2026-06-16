@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jube Records — Music Production Studio | Kampala</title>
+  <meta name="description" content="Jube Records – Professional music production, mixing, mastering & artist development in Kampala. Perfect sound every time."/>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --text: #e0e0ff;
+      --accent: #00f0ff;
+      --accent-glow: #00f0ff33;
+      --gradient: linear-gradient(135deg, #00f0ff, #ff00aa, #7c00ff);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 1.5rem 5%;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+      margin-left: 2.5rem;
+      transition: color 0.3s;
+    }
+
+    nav a:hover { color: var(--accent); }
+
+    .hero {
+      height: 100vh;
+      min-height: 800px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: radial-gradient(circle at 50% 50%, rgba(0,240,255,0.08), transparent 60%), var(--bg);
+      padding: 0 5%;
+    }
+
+    .hero-logo-container {
+      position: relative;
+      width: 80%;
+      max-width: 900px;
+      margin-bottom: 2rem;
+    }
+
+    .hero-logo {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 0 40px var(--accent-glow)) drop-shadow(0 0 80px #ff00aa33);
+      animation: pulse-glow 4s infinite alternate;
+    }
+
+    @keyframes pulse-glow {
+      0% { filter: drop-shadow(0 0 40px var(--accent-glow)) drop-shadow(0 0 80px #ff00aa22); }
+      100% { filter: drop-shadow(0 0 60px var(--accent)) drop-shadow(0 0 120px #ff00aa44); }
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      font-size: 1.6rem;
+      max-width: 800px;
+      margin-bottom: 3rem;
+      opacity: 0.9;
+    }
+
+    .btn {
+      padding: 1rem 2.8rem;
+      background: transparent;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      font-size: 1.2rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 50px;
+      transition: all 0.4s;
+      margin: 1rem;
+    }
+
+    .btn:hover {
+      background: var(--accent);
+      color: #000;
+      box-shadow: 0 0 40px var(--accent);
+      transform: translateY(-5px);
+    }
+
+    section { padding: 8rem 5%; }
+    h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.5rem;
+      text-align: center;
+      margin-bottom: 4rem;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgba(20,20,40,0.6);
+      border: 1px solid rgba(0,240,255,0.2);
+      border-radius: 16px;
+      padding: 2.5rem;
+      transition: all 0.4s;
+      backdrop-filter: blur(10px);
+    }
+
+    .card:hover {
+      transform: translateY(-12px);
+      border-color: var(--accent);
+      box-shadow: 0 20px 60px rgba(0,240,255,0.2);
+    }
+
+    .card h3 { font-size: 1.8rem; margin-bottom: 1rem; color: var(--accent); }
+
+    footer {
+      text-align: center;
+      padding: 3rem;
+      background: rgba(0,0,0,0.5);
+      font-size: 0.95rem;
+      opacity: 0.7;
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 4.5rem; }
+      nav a { margin-left: 1.2rem; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">JUBE RECORDS</div>
+    <nav>
+      <a href="#services">Services</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-logo-container">
+      <!-- Replace src with your actual 3D logo image URL (upload to ImgBB, Cloudinary, etc.) -->
+      <img 
+        src="https://files.catbox.moe/EXAMPLE-PERFECT-LOGO-WITH-BASS-CLEF-AND-SOUNDWAVES.png" 
+        alt="PERFECT 3D Logo – Jube Records" 
+        class="hero-logo"
+      />
+    </div>
+
+    <h1>PERFECT SOUND</h1>
+    <p>Professional music production • Mixing • Mastering • Artist development in Kampala.<br>Turning your vision into world-class tracks.</p>
+    
+    <a href="#contact" class="btn">Book a Session</a>
+    <a href="https://soundcloud.com" target="_blank" class="btn">Listen to Demos</a>
+  </section>
+
+  <section id="services">
+    <h2>Our Services</h2>
+    <div class="services-grid">
+      <div class="card">
+        <h3>Recording</h3>
+        <p>High-end gear and treated rooms for clean, professional vocal & instrument capture.</p>
+      </div>
+      <div class="card">
+        <h3>Mixing & Mastering</h3>
+        <p>Radio-ready, competitive sound with analog warmth and digital clarity.</p>
+      </div>
+      <div class="card">
+        <h3>Production</h3>
+        <p>Beats, arrangements, sound design — Afrobeats, Hip-Hop, Afro-fusion & more.</p>
+      </div>
+      <div class="card">
+        <h3>Artist Development</h3>
+        <p>Co-writing, vocal coaching, release strategy to elevate your career.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact" style="text-align:center;">
+    <h2>Get in Touch</h2>
+    <p style="font-size:1.4rem; margin-bottom:2rem;">
+      Ready to create your next hit? Let's talk.
+    </p>
+    
+    <a href="mailto:info@juberecords.com" class="btn">Email Us</a>
+    <a href="https://wa.me/25677xxxxxxx" target="_blank" class="btn">WhatsApp Now</a>
+    
+    <p style="margin-top:4rem; opacity:0.8;">
+      Kampala, Uganda<br>
+      Studio visits by appointment
+    </p>
+  </section>
+
+  <footer>
+    © 2026 Jube Records. All rights reserved. Crafted in Kampala.
+  </footer>
+
+  <script>
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>

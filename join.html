@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — JUBE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            min-height:100vh; background:#08090a;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(0,255,163,0.07) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(168,85,247,0.07) 0%, transparent 50%);
+            display:flex; align-items:center; justify-content:center;
+            font-family:'Outfit',sans-serif; color:#fff; padding:30px 16px;
+        }
+        .auth-card {
+            width:100%; max-width:500px;
+            background:rgba(255,255,255,0.03);
+            border:1px solid rgba(255,255,255,0.1);
+            border-radius:28px; padding:40px 36px;
+            backdrop-filter:blur(20px);
+            box-shadow:0 30px 80px rgba(0,0,0,0.5);
+        }
+        .auth-logo { display:flex; align-items:center; gap:12px; margin-bottom:28px; }
+        .auth-logo img { width:44px; height:44px; border-radius:50%; border:2px solid #00ffa3; box-shadow:0 0 14px rgba(0,255,163,0.4); }
+        .auth-logo span { font-size:22px; font-weight:800; background:linear-gradient(135deg,#00ffa3,#a855f7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        h2 { font-size:26px; font-weight:800; margin-bottom:4px; }
+        .subtitle { color:#a0a0a0; font-size:13px; margin-bottom:24px; }
+
+        /* ── Role picker ── */
+        .role-picker { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:24px; }
+        .role-card {
+            border:1px solid rgba(255,255,255,0.1);
+            border-radius:16px; padding:14px 10px;
+            text-align:center; cursor:pointer; transition:0.25s;
+            background:rgba(255,255,255,0.03);
+        }
+        .role-card:hover { border-color:rgba(255,255,255,0.25); background:rgba(255,255,255,0.06); }
+        .role-card.selected { border-color:var(--rc); background:rgba(var(--rc-rgb),0.1); box-shadow:0 0 16px rgba(var(--rc-rgb),0.2); }
+        .role-card i { font-size:22px; margin-bottom:6px; display:block; color:var(--rc); }
+        .role-card .rc-name { font-size:13px; font-weight:700; }
+        .role-card .rc-desc { font-size:10px; color:#6b7280; margin-top:3px; line-height:1.4; }
+
+        .role-regular  { --rc:#00ffa3; --rc-rgb:0,255,163; }
+        .role-artist   { --rc:#a855f7; --rc-rgb:168,85,247; }
+        .role-admin    { --rc:#ff007a; --rc-rgb:255,0,122; }
+
+        /* ── Avatar ── */
+        .avatar-picker { display:flex; flex-direction:column; align-items:center; margin-bottom:20px; gap:8px; }
+        .avatar-ring { width:80px; height:80px; border-radius:50%; border:3px dashed rgba(0,255,163,0.35); display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; transition:0.3s; position:relative; }
+        .avatar-ring:hover { border-color:#00ffa3; box-shadow:0 0 18px rgba(0,255,163,0.25); }
+        .avatar-ring img { width:100%; height:100%; object-fit:cover; display:none; }
+        .avatar-placeholder { display:flex; flex-direction:column; align-items:center; gap:4px; color:#a0a0a0; font-size:11px; }
+        .avatar-placeholder i { font-size:22px; color:#00ffa3; }
+        #avatar-input { display:none; }
+        .avatar-label { color:#a0a0a0; font-size:12px; }
+
+        /* ── Form fields ── */
+        .name-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+        .fg { margin-bottom:16px; }
+        .fg label { display:block; font-size:12px; font-weight:600; color:#9ca3af; margin-bottom:7px; letter-spacing:0.3px; }
+        .fg label .req { color:#ff007a; }
+        .input-wrap { position:relative; }
+        .input-wrap i.ico { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#555; font-size:14px; pointer-events:none; }
+        .input-wrap input {
+            width:100%; background:rgba(255,255,255,0.05);
+            border:1px solid rgba(255,255,255,0.1); border-radius:12px;
+            padding:13px 16px 13px 40px; color:#fff;
+            font-family:'Outfit',sans-serif; font-size:14px; outline:none; transition:0.3s;
+        }
+        .input-wrap input:focus { border-color:#00ffa3; box-shadow:0 0 18px rgba(0,255,163,0.12); background:rgba(255,255,255,0.07); }
+        .input-wrap input::placeholder { color:#3d4451; }
+        .eye-btn { position:absolute; right:13px; top:50%; transform:translateY(-50%); background:none; border:none; color:#555; cursor:pointer; font-size:14px; }
+        .eye-btn:hover { color:#00ffa3; }
+
+        /* Secret key field (hidden by default) */
+        .secret-wrap { display:none; margin-bottom:16px; }
+        .secret-wrap.show { display:block; }
+        .secret-note { font-size:11px; color:#6b7280; margin-top:6px; }
+
+        .submit-btn {
+            width:100%; padding:15px; background:linear-gradient(135deg,#00ffa3,#00cc82);
+            border:none; border-radius:14px; color:#000;
+            font-family:'Outfit',sans-serif; font-size:15px; font-weight:800;
+            cursor:pointer; transition:0.3s; margin-top:6px;
+            box-shadow:0 4px 20px rgba(0,255,163,0.3);
+        }
+        .submit-btn:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(0,255,163,0.45); }
+        .submit-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+        .msg { font-size:13px; margin-top:10px; text-align:center; min-height:18px; }
+        .msg.error   { color:#ff4d6d; }
+        .msg.success { color:#00ffa3; }
+
+        .divider { display:flex; align-items:center; gap:12px; margin:20px 0; color:#555; font-size:12px; }
+        .divider::before, .divider::after { content:''; flex:1; height:1px; background:rgba(255,255,255,0.08); }
+        .switch-link { text-align:center; color:#a0a0a0; font-size:13px; }
+        .switch-link a { color:#00ffa3; font-weight:600; text-decoration:none; }
+
+        @media(max-width:480px) {
+            .auth-card { padding:28px 20px; }
+            .name-row  { grid-template-columns:1fr; }
+            .role-picker { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="auth-card">
+    <div class="auth-logo">
+        <img src="img/jub.jpg" alt="JUBE"><span>JUBE</span>
+    </div>
+    <h2>Create Account</h2>
+    <p class="subtitle">Choose your account type and fill in your details.</p>
+
+    <!-- Role selector -->
+    <div class="role-picker" id="role-picker">
+        <div class="role-card role-regular selected" data-role="regular">
+            <i class="fas fa-headphones"></i>
+            <div class="rc-name">Regular</div>
+            <div class="rc-desc">Listen &amp; download music</div>
+        </div>
+        <div class="role-card role-artist" data-role="artist">
+            <i class="fas fa-microphone-lines"></i>
+            <div class="rc-name">Artist</div>
+            <div class="rc-desc">Upload &amp; share your music</div>
+        </div>
+        <div class="role-card role-admin" data-role="admin">
+            <i class="fas fa-shield-halved"></i>
+            <div class="rc-name">Admin</div>
+            <div class="rc-desc">Full platform access</div>
+        </div>
+    </div>
+
+    <!-- Avatar picker -->
+    <div class="avatar-picker">
+        <div class="avatar-ring" id="avatar-ring">
+            <div class="avatar-placeholder" id="av-placeholder">
+                <i class="fas fa-camera"></i><span>Add photo</span>
+            </div>
+            <img id="av-preview" src="" alt="Preview">
+        </div>
+        <span class="avatar-label">Profile photo (optional)</span>
+        <input type="file" id="avatar-input" accept="image/*">
+    </div>
+
+    <form id="register-form" novalidate>
+        <div class="name-row">
+            <div class="fg">
+                <label>First Name <span class="req">*</span></label>
+                <div class="input-wrap"><i class="ico fas fa-user"></i>
+                    <input type="text" id="fname" placeholder="John" required></div>
+            </div>
+            <div class="fg">
+                <label>Last Name <span class="req">*</span></label>
+                <div class="input-wrap"><i class="ico fas fa-user"></i>
+                    <input type="text" id="lname" placeholder="Doe" required></div>
+            </div>
+        </div>
+
+        <div class="fg">
+            <label>Email Address <span class="req">*</span></label>
+            <div class="input-wrap"><i class="ico fas fa-envelope"></i>
+                <input type="email" id="reg-email" placeholder="you@gmail.com" required></div>
+        </div>
+
+        <div class="fg">
+            <label>Password <span class="req">*</span></label>
+            <div class="input-wrap"><i class="ico fas fa-lock"></i>
+                <input type="password" id="reg-password" placeholder="Min. 6 characters" required>
+                <button type="button" class="eye-btn" data-target="reg-password"><i class="fas fa-eye"></i></button>
+            </div>
+        </div>
+
+        <div class="fg">
+            <label>Confirm Password <span class="req">*</span></label>
+            <div class="input-wrap"><i class="ico fas fa-lock"></i>
+                <input type="password" id="reg-confirm" placeholder="Repeat password" required>
+                <button type="button" class="eye-btn" data-target="reg-confirm"><i class="fas fa-eye"></i></button>
+            </div>
+        </div>
+
+        <!-- Secret key — shown only for Artist / Admin -->
+        <div class="secret-wrap" id="secret-wrap">
+            <label style="font-size:12px;font-weight:600;color:#9ca3af;display:block;margin-bottom:7px;">
+                <span id="secret-label">Secret Key</span> <span class="req">*</span>
+            </label>
+            <div class="input-wrap"><i class="ico fas fa-key"></i>
+                <input type="password" id="secret-key" placeholder="Enter your secret key">
+                <button type="button" class="eye-btn" data-target="secret-key"><i class="fas fa-eye"></i></button>
+            </div>
+            <p class="secret-note" id="secret-note"></p>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">Create Account</button>
+        <p class="msg" id="reg-msg"></p>
+    </form>
+
+    <div class="divider">or</div>
+    <p class="switch-link">Already have an account? <a href="login.html">Log in</a></p>
+</div>
+
+<script>
+const API = 'api/register.php';
+let selectedRole = 'regular';
+let avatarDataUrl = '';
+
+// ── Role picker ──────────────────────────────────────────────
+document.querySelectorAll('.role-card').forEach(card => {
+    card.addEventListener('click', () => {
+        document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedRole = card.dataset.role;
+
+        const secretWrap  = document.getElementById('secret-wrap');
+        const secretNote  = document.getElementById('secret-note');
+        const secretLabel = document.getElementById('secret-label');
+
+        if (selectedRole === 'artist') {
+            secretWrap.classList.add('show');
+            secretLabel.textContent = 'Artist Secret Key';
+            secretNote.textContent  = 'Contact the platform to receive your artist key.';
+        } else if (selectedRole === 'admin') {
+            secretWrap.classList.add('show');
+            secretLabel.textContent = 'Admin Secret Key';
+            secretNote.textContent  = 'Admin keys are issued by the platform owner only.';
+        } else {
+            secretWrap.classList.remove('show');
+            document.getElementById('secret-key').value = '';
+        }
+    });
+});
+
+// ── Avatar preview ───────────────────────────────────────────
+document.getElementById('avatar-ring').addEventListener('click', () =>
+    document.getElementById('avatar-input').click());
+
+document.getElementById('avatar-input').addEventListener('change', function () {
+    if (!this.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        avatarDataUrl = e.target.result;
+        document.getElementById('av-preview').src = avatarDataUrl;
+        document.getElementById('av-preview').style.display = 'block';
+        document.getElementById('av-placeholder').style.display = 'none';
+    };
+    reader.readAsDataURL(this.files[0]);
+});
+
+// ── Eye toggles ──────────────────────────────────────────────
+document.querySelectorAll('.eye-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const inp  = document.getElementById(btn.dataset.target);
+        const icon = btn.querySelector('i');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        icon.className = inp.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    });
+});
+
+// ── Form submit → PHP backend ────────────────────────────────
+document.getElementById('register-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const msgEl = document.getElementById('reg-msg');
+    const btn   = document.getElementById('submit-btn');
+    msgEl.textContent = '';
+    msgEl.className   = 'msg';
+
+    const fname    = document.getElementById('fname').value.trim();
+    const lname    = document.getElementById('lname').value.trim();
+    const email    = document.getElementById('reg-email').value.trim().toLowerCase();
+    const password = document.getElementById('reg-password').value;
+    const confirm  = document.getElementById('reg-confirm').value;
+    const secret   = document.getElementById('secret-key').value.trim();
+
+    // Client-side pre-validation
+    if (!fname || !lname)        { showMsg('Please enter your full name.', 'error'); return; }
+    if (!email.includes('@'))    { showMsg('Enter a valid email address.', 'error'); return; }
+    if (password.length < 6)     { showMsg('Password must be at least 6 characters.', 'error'); return; }
+    if (password !== confirm)    { showMsg('Passwords do not match.', 'error'); return; }
+    if ((selectedRole === 'artist' || selectedRole === 'admin') && !secret) {
+        showMsg('Please enter the secret key for your account type.', 'error'); return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Creating account…';
+
+    try {
+        const res  = await fetch(API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fname, lname, email, password, confirm,
+                                   role: selectedRole, secret_key: secret,
+                                   avatar: avatarDataUrl })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            showMsg(data.error || 'Registration failed.', 'error');
+            return;
+        }
+
+        // Store session with role
+        localStorage.setItem('jube_session', JSON.stringify(data.user));
+        localStorage.setItem('jube_token',   data.token);
+
+        showMsg('Account created! Redirecting…', 'success');
+        setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+
+    } catch (err) {
+        // Fallback: if PHP isn't available, save to localStorage
+        const users = JSON.parse(localStorage.getItem('jube_users') || '[]');
+        if (users.find(u => u.email === email)) {
+            showMsg('An account with this email already exists.', 'error'); return;
+        }
+        const newUser = { id: Date.now(), fname, lname, email, password,
+                          role: selectedRole, avatar: avatarDataUrl, suspended: false };
+        users.push(newUser);
+        localStorage.setItem('jube_users', JSON.stringify(users));
+        localStorage.setItem('jube_session', JSON.stringify(newUser));
+        showMsg('Account created (offline mode)! Redirecting…', 'success');
+        setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Create Account';
+    }
+});
+
+function showMsg(text, type) {
+    const el = document.getElementById('reg-msg');
+    el.textContent = text;
+    el.className   = 'msg ' + type;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In — JUBE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            min-height:100vh; background:#08090a;
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(0,255,163,0.07) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(168,85,247,0.07) 0%, transparent 50%);
+            display:flex; align-items:center; justify-content:center;
+            font-family:'Outfit',sans-serif; color:#fff; padding:30px 16px;
+        }
+        .auth-card {
+            width:100%; max-width:440px;
+            background:rgba(255,255,255,0.03);
+            border:1px solid rgba(255,255,255,0.1);
+            border-radius:28px; padding:44px 40px;
+            backdrop-filter:blur(20px);
+            box-shadow:0 30px 80px rgba(0,0,0,0.5);
+        }
+        .auth-logo { display:flex; align-items:center; gap:12px; margin-bottom:32px; }
+        .auth-logo img { width:48px; height:48px; border-radius:50%; border:2px solid #00ffa3; box-shadow:0 0 14px rgba(0,255,163,0.4); }
+        .auth-logo span { font-size:24px; font-weight:800; background:linear-gradient(135deg,#00ffa3,#a855f7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        h2 { font-size:28px; font-weight:800; margin-bottom:6px; }
+        .subtitle { color:#a0a0a0; font-size:14px; margin-bottom:30px; }
+        .fg { margin-bottom:18px; }
+        .fg label { display:block; font-size:12px; font-weight:600; color:#9ca3af; margin-bottom:8px; }
+        .input-wrap { position:relative; }
+        .input-wrap i.ico { position:absolute; left:15px; top:50%; transform:translateY(-50%); color:#555; font-size:14px; pointer-events:none; }
+        .input-wrap input {
+            width:100%; background:rgba(255,255,255,0.05);
+            border:1px solid rgba(255,255,255,0.1); border-radius:14px;
+            padding:14px 18px 14px 42px; color:#fff;
+            font-family:'Outfit',sans-serif; font-size:15px; outline:none; transition:0.3s;
+        }
+        .input-wrap input:focus { border-color:#00ffa3; box-shadow:0 0 20px rgba(0,255,163,0.15); background:rgba(255,255,255,0.07); }
+        .input-wrap input::placeholder { color:#3d4451; }
+        .eye-btn { position:absolute; right:14px; top:50%; transform:translateY(-50%); background:none; border:none; color:#555; cursor:pointer; font-size:14px; }
+        .eye-btn:hover { color:#00ffa3; }
+        .submit-btn {
+            width:100%; padding:16px;
+            background:linear-gradient(135deg,#00ffa3,#00cc82);
+            border:none; border-radius:14px; color:#000;
+            font-family:'Outfit',sans-serif; font-size:16px; font-weight:800;
+            cursor:pointer; transition:0.3s; margin-top:8px;
+            box-shadow:0 4px 20px rgba(0,255,163,0.3);
+        }
+        .submit-btn:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(0,255,163,0.45); }
+        .submit-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+        .msg { font-size:13px; margin-top:10px; text-align:center; min-height:18px; }
+        .msg.error   { color:#ff4d6d; }
+        .msg.success { color:#00ffa3; }
+        .divider { display:flex; align-items:center; gap:12px; margin:22px 0; color:#555; font-size:13px; }
+        .divider::before, .divider::after { content:''; flex:1; height:1px; background:rgba(255,255,255,0.08); }
+        .switch-link { text-align:center; color:#a0a0a0; font-size:14px; }
+        .switch-link a { color:#00ffa3; font-weight:600; text-decoration:none; }
+        @media(max-width:480px) { .auth-card { padding:28px 20px; } }
+    </style>
+</head>
+<body>
+<div class="auth-card">
+    <div class="auth-logo">
+        <img src="img/jub.jpg" alt="JUBE"><span>JUBE</span>
+    </div>
+    <h2>Welcome back</h2>
+    <p class="subtitle">Log in to your JUBE account.</p>
+
+    <form id="login-form" novalidate>
+        <div class="fg">
+            <label>Email Address</label>
+            <div class="input-wrap"><i class="ico fas fa-envelope"></i>
+                <input type="email" id="login-email" placeholder="you@gmail.com" required>
+            </div>
+        </div>
+        <div class="fg">
+            <label>Password</label>
+            <div class="input-wrap"><i class="ico fas fa-lock"></i>
+                <input type="password" id="login-password" placeholder="Your password" required>
+                <button type="button" class="eye-btn" data-target="login-password"><i class="fas fa-eye"></i></button>
+            </div>
+        </div>
+        <button type="submit" class="submit-btn" id="submit-btn">Log In</button>
+        <p class="msg" id="login-msg"></p>
+    </form>
+
+    <div class="divider">or</div>
+    <p class="switch-link">Don't have an account? <a href="join.html">Sign up</a></p>
+</div>
+
+<script>
+const API = 'api/login.php';
+
+// Redirect if already logged in
+if (localStorage.getItem('jube_session')) window.location.href = 'index.html';
+
+document.querySelector('.eye-btn').addEventListener('click', function () {
+    const inp  = document.getElementById(this.dataset.target);
+    const icon = this.querySelector('i');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    icon.className = inp.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+});
+
+document.getElementById('login-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const msgEl = document.getElementById('login-msg');
+    const btn   = document.getElementById('submit-btn');
+    msgEl.textContent = ''; msgEl.className = 'msg';
+
+    const email    = document.getElementById('login-email').value.trim().toLowerCase();
+    const password = document.getElementById('login-password').value;
+
+    btn.disabled = true; btn.textContent = 'Logging in…';
+
+    try {
+        const res  = await fetch(API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            msgEl.textContent = data.error || 'Login failed.';
+            msgEl.className   = 'msg error';
+            return;
+        }
+
+        localStorage.setItem('jube_session', JSON.stringify(data.user));
+        localStorage.setItem('jube_token',   data.token);
+        window.location.href = 'index.html';
+
+    } catch (err) {
+        // Fallback: localStorage auth when PHP isn't available
+        const users = JSON.parse(localStorage.getItem('jube_users') || '[]');
+        const user  = users.find(u => u.email === email && u.password === password);
+        if (!user) {
+            msgEl.textContent = 'Incorrect email or password.';
+            msgEl.className   = 'msg error';
+            return;
+        }
+        if (user.suspended) {
+            msgEl.textContent = 'Your account has been suspended. Please contact support.';
+            msgEl.className   = 'msg error';
+            return;
+        }
+        localStorage.setItem('jube_session', JSON.stringify(user));
+        window.location.href = 'index.html';
+    } finally {
+        btn.disabled = false; btn.textContent = 'Log In';
+    }
+});
+</script>
+</body>
+</html>

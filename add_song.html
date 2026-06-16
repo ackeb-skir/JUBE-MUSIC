@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — JUBE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        :root {
+            --accent:  #00ffa3;
+            --accent2: #a855f7;
+            --accent3: #ff007a;
+            --fire:    #ff6b35;
+            --blue:    #00c8ff;
+            --bg:      #07080a;
+            --surface: #0d0e11;
+            --card:    rgba(255,255,255,0.03);
+            --border:  rgba(255,255,255,0.07);
+            --text:    #ffffff;
+            --muted:   #6b7280;
+            --glow:    rgba(0,255,163,0.2);
+        }
+        html,body { height:100%; font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; }
+        a { text-decoration:none; color:inherit; }
+
+        /* ── Layout ── */
+        .shell { display:grid; grid-template-columns:260px 1fr; min-height:100vh; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            background:var(--surface);
+            border-right:1px solid var(--border);
+            display:flex; flex-direction:column;
+            padding:32px 0; position:sticky; top:0; height:100vh; overflow-y:auto;
+        }
+        .sb-logo { display:flex; align-items:center; gap:12px; padding:0 28px 32px; }
+        .sb-logo img { width:44px; height:44px; border-radius:50%; border:2px solid var(--accent); box-shadow:0 0 14px var(--glow); }
+        .sb-logo-text { font-size:20px; font-weight:900;
+            background:linear-gradient(135deg,var(--accent),var(--accent2));
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .sb-logo-sub { font-size:11px; color:var(--muted); margin-top:1px; }
+
+        .sb-section-label {
+            font-size:10px; font-weight:700; letter-spacing:1.4px;
+            text-transform:uppercase; color:var(--muted);
+            padding:0 28px 10px; margin-top:8px;
+        }
+        .sb-nav { list-style:none; padding:0 14px; margin-bottom:8px; }
+        .sb-nav li a {
+            display:flex; align-items:center; gap:12px;
+            padding:11px 14px; border-radius:12px;
+            font-size:14px; font-weight:500; color:#9ca3af;
+            transition:0.2s; cursor:pointer; border:none; background:none; width:100%;
+        }
+        .sb-nav li a i { width:18px; text-align:center; font-size:15px; }
+        .sb-nav li a:hover { color:var(--text); background:rgba(255,255,255,0.05); }
+        .sb-nav li a.active { color:var(--accent); background:rgba(0,255,163,0.08); font-weight:700; }
+        .sb-nav li a .badge-count {
+            margin-left:auto; background:var(--accent3); color:#fff;
+            font-size:10px; font-weight:800; padding:2px 7px; border-radius:20px;
+        }
+        .sb-divider { height:1px; background:var(--border); margin:12px 14px; }
+
+        /* Nav item accent colors */
+        .sb-nav li:nth-child(1) a.active { color:#00ffa3; background:rgba(0,255,163,0.08); }
+        .sb-nav li:nth-child(2) a.active { color:#a855f7; background:rgba(168,85,247,0.08); }
+        .sb-nav li:nth-child(3) a.active { color:#ff007a; background:rgba(255,0,122,0.08); }
+        .sb-nav li:nth-child(4) a.active { color:#00c8ff; background:rgba(0,200,255,0.08); }
+
+        .sb-footer { margin-top:auto; padding:20px 14px 0; }
+        .sb-user {
+            display:flex; align-items:center; gap:10px;
+            padding:12px 14px; border-radius:12px;
+            background:rgba(255,255,255,0.04); border:1px solid var(--border);
+        }
+        .sb-user-avatar {
+            width:36px; height:36px; border-radius:50%;
+            background:linear-gradient(135deg,var(--accent),var(--accent2));
+            display:flex; align-items:center; justify-content:center;
+            font-size:14px; font-weight:800; color:#000; flex-shrink:0;
+        }
+        .sb-user-name { font-size:13px; font-weight:700; }
+        .sb-user-role { font-size:11px; color:var(--muted); }
+        .sb-logout { margin-left:auto; color:var(--muted); cursor:pointer; font-size:15px; }
+        .sb-logout:hover { color:var(--accent3); }
+
+        /* ── Main content ── */
+        .main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+
+        /* Top bar */
+        .topbar {
+            display:flex; align-items:center; justify-content:space-between;
+            padding:20px 40px; border-bottom:1px solid var(--border);
+            background:rgba(7,8,10,0.8); backdrop-filter:blur(20px);
+            position:sticky; top:0; z-index:50;
+        }
+        .topbar-title h1 { font-size:22px; font-weight:800; }
+        .topbar-title p { font-size:13px; color:var(--muted); margin-top:2px; }
+        .topbar-actions { display:flex; align-items:center; gap:12px; }
+        .btn-home {
+            display:flex; align-items:center; gap:8px;
+            padding:9px 18px; border-radius:50px;
+            border:1px solid var(--border); background:transparent;
+            color:var(--text); font-family:'Outfit',sans-serif;
+            font-size:13px; font-weight:600; cursor:pointer; transition:0.2s;
+        }
+        .btn-home:hover { border-color:var(--accent); color:var(--accent); }
+
+        /* Content area */
+        .content { padding:32px 40px; overflow-y:auto; flex:1; }
+
+        /* ── Stat cards ── */
+        .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:32px; }
+        .stat-card {
+            background:var(--surface); border:1px solid var(--border);
+            border-radius:18px; padding:20px 22px;
+            display:flex; flex-direction:column; gap:8px;
+            position:relative; overflow:hidden; transition:0.3s;
+        }
+        .stat-card::before {
+            content:''; position:absolute; top:0; left:0; right:0; height:2px;
+        }
+        .stat-card:nth-child(1)::before { background:linear-gradient(90deg,var(--accent),transparent); }
+        .stat-card:nth-child(2)::before { background:linear-gradient(90deg,var(--accent2),transparent); }
+        .stat-card:nth-child(3)::before { background:linear-gradient(90deg,var(--accent3),transparent); }
+        .stat-card:nth-child(4)::before { background:linear-gradient(90deg,var(--blue),transparent); }
+        .stat-card:hover { transform:translateY(-3px); border-color:rgba(255,255,255,0.12); }
+        .stat-icon {
+            width:40px; height:40px; border-radius:10px;
+            display:flex; align-items:center; justify-content:center;
+            font-size:18px; margin-bottom:4px;
+        }
+        .stat-card:nth-child(1) .stat-icon { background:rgba(0,255,163,0.12); color:var(--accent); }
+        .stat-card:nth-child(2) .stat-icon { background:rgba(168,85,247,0.12); color:var(--accent2); }
+        .stat-card:nth-child(3) .stat-icon { background:rgba(255,0,122,0.12); color:var(--accent3); }
+        .stat-card:nth-child(4) .stat-icon { background:rgba(0,200,255,0.12); color:var(--blue); }
+        .stat-value { font-size:28px; font-weight:900; }
+        .stat-label { font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+
+        /* ── Section panels ── */
+        .panel {
+            background:var(--surface); border:1px solid var(--border);
+            border-radius:20px; margin-bottom:28px; overflow:hidden;
+        }
+        .panel-header {
+            display:flex; align-items:center; justify-content:space-between;
+            padding:20px 28px; border-bottom:1px solid var(--border);
+        }
+        .panel-title { display:flex; align-items:center; gap:10px; font-size:17px; font-weight:800; }
+        .panel-title i { font-size:16px; }
+        .panel-body { padding:28px; }
+
+        /* Panel title accent colors */
+        .panel-add .panel-title i    { color:var(--accent); }
+        .panel-inv .panel-title i    { color:var(--accent2); }
+        .panel-notif .panel-title i  { color:var(--accent3); }
+        .panel-records .panel-title i{ color:var(--blue); }
+
+        /* ── Add Song Form ── */
+        .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+        .fg { display:flex; flex-direction:column; gap:7px; }
+        .fg.full { grid-column:1/-1; }
+        .fg label { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; }
+        .fg label span.req { color:var(--accent3); }
+        .input-wrap { position:relative; }
+        .input-wrap i.ico { position:absolute; left:15px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:14px; pointer-events:none; }
+        .input-wrap input, .input-wrap select {
+            width:100%; background:rgba(255,255,255,0.04);
+            border:1px solid var(--border); border-radius:12px;
+            padding:13px 16px 13px 42px; color:var(--text);
+            font-family:'Outfit',sans-serif; font-size:14px;
+            outline:none; transition:0.3s; appearance:none;
+        }
+        .input-wrap input:focus, .input-wrap select:focus {
+            border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,255,163,0.1);
+            background:rgba(255,255,255,0.06);
+        }
+        .input-wrap input::placeholder { color:#3d4451; }
+        .input-wrap select option { background:#0d0e11; color:#fff; }
+
+        /* File drop zones */
+        .drop-zone {
+            position:relative; border:2px dashed var(--border);
+            border-radius:14px; padding:24px 20px; text-align:center;
+            background:rgba(255,255,255,0.02); cursor:pointer; transition:0.3s;
+        }
+        .drop-zone:hover, .drop-zone.over {
+            border-color:var(--accent); background:rgba(0,255,163,0.04);
+            box-shadow:0 0 20px rgba(0,255,163,0.08);
+        }
+        .drop-zone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+        .dz-body i { font-size:26px; margin-bottom:6px; display:block; }
+        .dz-body p { font-size:13px; color:var(--muted); }
+        .dz-body strong { color:var(--accent); }
+        .drop-zone.image-dz .dz-body i { color:var(--accent2); }
+        .drop-zone.audio-dz .dz-body i { color:var(--accent); }
+
+        /* Image preview inside form */
+        .img-preview-wrap { display:none; flex-direction:column; align-items:center; gap:8px; margin-top:12px; }
+        .img-preview-wrap img { width:100px; height:100px; border-radius:12px; object-fit:cover; border:2px solid var(--accent); box-shadow:0 0 16px var(--glow); }
+        .img-preview-wrap p { font-size:12px; color:var(--accent); }
+
+        /* Audio count badge */
+        .audio-badge {
+            display:inline-flex; align-items:center; gap:6px;
+            background:rgba(0,255,163,0.1); border:1px solid rgba(0,255,163,0.2);
+            color:var(--accent); font-size:12px; font-weight:700;
+            padding:5px 12px; border-radius:20px; margin-top:8px;
+        }
+
+        /* Submit button */
+        .btn-submit-song {
+            display:flex; align-items:center; justify-content:center; gap:10px;
+            padding:15px 32px; border-radius:14px;
+            background:linear-gradient(135deg,var(--accent),#00cc82);
+            border:none; color:#000; font-family:'Outfit',sans-serif;
+            font-size:15px; font-weight:800; cursor:pointer; transition:0.3s;
+            box-shadow:0 4px 20px rgba(0,255,163,0.3); margin-top:8px;
+        }
+        .btn-submit-song:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(0,255,163,0.45); }
+        .btn-submit-song:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+
+        #save-status {
+            font-size:13px; margin-top:10px; min-height:18px;
+            padding:9px 14px; border-radius:10px; display:none;
+        }
+        #save-status.success { display:block; background:rgba(0,255,163,0.1); color:var(--accent); border:1px solid rgba(0,255,163,0.2); }
+        #save-status.error   { display:block; background:rgba(255,0,122,0.1); color:var(--accent3); border:1px solid rgba(255,0,122,0.2); }
+        #save-status.info    { display:block; background:rgba(0,200,255,0.1); color:var(--blue); border:1px solid rgba(0,200,255,0.2); }
+
+        /* ── Tables ── */
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; }
+        thead tr { border-bottom:1px solid var(--border); }
+        thead th {
+            padding:12px 16px; text-align:left;
+            font-size:10px; font-weight:700; color:var(--muted);
+            text-transform:uppercase; letter-spacing:0.8px; white-space:nowrap;
+        }
+        tbody tr { border-bottom:1px solid rgba(255,255,255,0.04); transition:0.2s; }
+        tbody tr:last-child { border-bottom:none; }
+        tbody tr:hover { background:rgba(255,255,255,0.025); }
+        tbody td { padding:14px 16px; font-size:13px; vertical-align:middle; }
+
+        /* Category badges */
+        .cat-badge {
+            display:inline-flex; align-items:center; gap:5px;
+            padding:4px 10px; border-radius:20px;
+            font-size:10px; font-weight:800; letter-spacing:0.5px; text-transform:uppercase;
+        }
+        .cat-trending { background:rgba(255,107,53,0.15); color:var(--fire); border:1px solid rgba(255,107,53,0.25); }
+        .cat-new      { background:rgba(0,255,163,0.1);   color:var(--accent); border:1px solid rgba(0,255,163,0.2); }
+
+        .inv-cover { width:46px; height:46px; border-radius:10px; object-fit:cover; border:1px solid var(--border); }
+
+        /* Action buttons */
+        .btn-delete {
+            display:inline-flex; align-items:center; gap:6px;
+            padding:7px 14px; border-radius:10px;
+            background:rgba(255,0,122,0.1); border:1px solid rgba(255,0,122,0.2);
+            color:var(--accent3); font-family:'Outfit',sans-serif;
+            font-size:12px; font-weight:700; cursor:pointer; transition:0.2s;
+        }
+        .btn-delete:hover { background:rgba(255,0,122,0.2); }
+
+        .btn-archive {
+            display:inline-flex; align-items:center; gap:6px;
+            padding:7px 14px; border-radius:10px;
+            background:rgba(0,255,163,0.08); border:1px solid rgba(0,255,163,0.2);
+            color:var(--accent); font-family:'Outfit',sans-serif;
+            font-size:12px; font-weight:700; cursor:pointer; transition:0.2s;
+        }
+        .btn-archive:hover { background:rgba(0,255,163,0.15); }
+
+        /* Notification row highlight */
+        .notif-row td:nth-child(3) { font-weight:700; }
+        .notif-new { position:relative; }
+        .notif-new::after {
+            content:'NEW'; position:absolute; top:14px; right:0;
+            background:var(--accent3); color:#fff;
+            font-size:8px; font-weight:900; padding:2px 6px; border-radius:4px;
+        }
+
+        /* Empty state */
+        .empty-row td { text-align:center; padding:40px 16px; color:var(--muted); font-size:13px; }
+        .empty-row .empty-icon { font-size:32px; display:block; margin-bottom:8px; opacity:0.3; }
+
+        /* IndexedDB Viewer */
+        .btn-view-indexeddb {
+            display:flex; align-items:center; gap:8px;
+            padding:10px 20px; border-radius:12px;
+            border:1px solid var(--accent); background:transparent;
+            color:var(--accent); font-family:'Outfit',sans-serif;
+            font-size:14px; font-weight:600; cursor:pointer; transition:0.2s;
+        }
+        .btn-view-indexeddb:hover {
+            background:rgba(0,255,163,0.08);
+        }
+        .indexeddb-viewer {
+            margin-top:20px;
+            background:var(--surface); border:1px solid var(--border);
+            border-radius:16px; padding:24px;
+        }
+        .indexeddb-viewer h2 {
+            font-size:18px; font-weight:800; margin-bottom:16px; color:var(--accent);
+        }
+        .indexeddb-viewer pre {
+            background:rgba(0,0,0,0.3); padding:18px; border-radius:10px;
+            overflow-x:auto; font-size:12px; line-height:1.6;
+            max-height:350px; overflow-y:auto;
+            border:1px solid rgba(255,255,255,0.05);
+        }
+        .loading, .error {
+            text-align:center; padding:40px 16px; color:var(--muted);
+        }
+
+        .btn-delete-user {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 10px;
+            background: rgba(255,0,122,0.1);
+            border: 1px solid rgba(255,0,122,0.2);
+            color: #ff007a;
+            font-family: 'Outfit', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-delete-user:hover:not(:disabled) {
+            background: rgba(255,0,122,0.2);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width:5px; height:5px; }
+        ::-webkit-scrollbar-track { background:transparent; }
+        ::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.1); border-radius:4px; }
+        ::-webkit-scrollbar-thumb:hover { background:var(--accent); }
+
+        /* Responsive */
+        @media(max-width:900px) {
+            .shell { grid-template-columns:1fr; }
+            .sidebar { display:none; }
+            .content { padding:20px; }
+            .stats-row { grid-template-columns:1fr 1fr; }
+            .form-grid { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+    <div class="sb-logo">
+        <img src="img/jub.jpg" alt="JUBE">
+        <div>
+            <div class="sb-logo-text">JUBE</div>
+            <div class="sb-logo-sub">Admin Panel</div>
+        </div>
+    </div>
+
+    <p class="sb-section-label">Management</p>
+    <ul class="sb-nav">
+        <li><a href="#add-song-panel" class="active" data-tab="add"><i class="fas fa-plus-circle"></i> Add Song</a></li>
+        <li><a href="#inventory-panel" data-tab="inventory"><i class="fas fa-layer-group"></i> Inventory</a></li>
+        <li><a href="#notif-panel" data-tab="notif"><i class="fas fa-bell"></i> Notifications <span class="badge-count" id="notif-count">0</span></a></li>
+        <li><a href="#records-panel" data-tab="records"><i class="fas fa-archive"></i> Records</a></li>
+    </ul>
+
+    <div class="sb-divider"></div>
+    <p class="sb-section-label">Quick Links</p>
+    <ul class="sb-nav">
+        <li><a href="index.html"><i class="fas fa-home"></i> Store Front</a></li>
+        <li><a href="upload.html"><i class="fas fa-cloud-arrow-up"></i> Upload Form</a></li>
+    </ul>
+
+    <div class="sb-footer">
+        <div class="sb-user">
+            <div class="sb-user-avatar">A</div>
+            <div>
+                <div class="sb-user-name">Administrator</div>
+                <div class="sb-user-role">Full Access</div>
+            </div>
+            <i class="fas fa-right-from-bracket sb-logout" title="Exit Dashboard" onclick="window.location.href='index.html'"></i>
+        </div>
+    </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="topbar-title">
+            <h1><i class="fas fa-gauge-high" style="color:var(--accent);margin-right:10px;"></i>Distributor Dashboard</h1>
+            <p>Manage your library, review submissions and track records.</p>
+        </div>
+        <div class="topbar-actions">
+            <a href="index.html" class="btn-home"><i class="fas fa-home"></i> Store Front</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <!-- Stat cards -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-music"></i></div>
+                <div class="stat-value" id="stat-total">0</div>
+                <div class="stat-label">Total Songs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-fire"></i></div>
+                <div class="stat-value" id="stat-trending">0</div>
+                <div class="stat-label">Trending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-bell"></i></div>
+                <div class="stat-value" id="stat-notif">0</div>
+                <div class="stat-label">Pending Submissions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-archive"></i></div>
+                <div class="stat-value" id="stat-records">0</div>
+                <div class="stat-label">Archived Records</div>
+            </div>
+        </div>
+
+        <!-- IndexedDB Viewer Button & Container -->
+        <div style="display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap;">
+            <button class="btn-view-indexeddb" id="btn-view-indexeddb">
+                <i class="fas fa-database"></i> View IndexedDB & LocalStorage
+            </button>
+        </div>
+        <div id="indexeddb-viewer-container"></div>
+
+        <!-- ── ADD SONG PANEL ── -->
+        <div class="panel panel-add" id="add-song-panel">
+            <div class="panel-header">
+                <div class="panel-title"><i class="fas fa-plus-circle"></i> Add New Song</div>
+            </div>
+            <div class="panel-body">
+                <form id="add-song-form">
+                    <div class="form-grid">
+                        <div class="fg">
+                            <label>Song Title <span class="req">*</span></label>
+                            <div class="input-wrap">
+                                <i class="ico fas fa-music"></i>
+                                <input type="text" id="song-title" required placeholder="e.g. Special">
+                            </div>
+                        </div>
+                        <div class="fg">
+                            <label>Artist <span class="req">*</span></label>
+                            <div class="input-wrap">
+                                <i class="ico fas fa-microphone"></i>
+                                <input type="text" id="song-artist" required placeholder="e.g. Acke B-skir">
+                            </div>
+                        </div>
+                        <div class="fg">
+                            <label>Category <span class="req">*</span></label>
+                            <div class="input-wrap">
+                                <i class="ico fas fa-layer-group"></i>
+                                <select id="song-category" required>
+                                    <option value="" disabled selected>Select category…</option>
+                                    <option value="trending">🔥 Trending</option>
+                                    <option value="new">✨ New Releases</option>
+                                    <option value="dance">💃 Dance/Electronic</option>
+                                    <option value="hiphop">🎤 Hip-Hop/Rap</option>
+                                    <option value="jazz">🎷 Jazz</option>
+                                    <option value="rock">🎸 Rock</option>
+                                    <option value="pop">🎵 Pop</option>
+                                    <option value="reggae">🇯🇲 Reggae</option>
+                                    <option value="afrobeat">🌍 Afrobeat</option>
+                                    <option value="rnb">💔 R&B</option>
+                                    <option value="soul">🎭 Soul</option>
+                                    <option value="soundtrack">🎬 Soundtracks</option>
+                                    <option value="lofi">🎵 Lo-Fi</option>
+                                    <option value="classical">🎹 Classical</option>
+                                    <option value="other">🎶 Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="fg">
+                            <label>Genre <span class="req">*</span></label>
+                            <div class="input-wrap">
+                                <i class="ico fas fa-tag"></i>
+                                <select id="song-genre" required>
+                                    <option value="" disabled selected>Select genre…</option>
+                                    <option value="Pop">Pop</option>
+                                    <option value="Hip-Hop/Rap">Hip-Hop/Rap</option>
+                                    <option value="Rock">Rock</option>
+                                    <option value="R&B">R&B</option>
+                                    <option value="Electronic/Dance">Electronic/Dance</option>
+                                    <option value="Country">Country</option>
+                                    <option value="Jazz">Jazz</option>
+                                    <option value="Blues">Blues</option>
+                                    <option value="Reggae">Reggae</option>
+                                    <option value="Latin">Latin</option>
+                                    <option value="Afrobeat">Afrobeat</option>
+                                    <option value="Soul">Soul</option>
+                                    <option value="Classical">Classical</option>
+                                    <option value="Metal">Metal</option>
+                                    <option value="Folk">Folk</option>
+                                    <option value="Indie">Indie</option>
+                                    <option value="K-Pop">K-Pop</option>
+                                    <option value="Lo-Fi">Lo-Fi</option>
+                                    <option value="Soundtrack">Soundtrack</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="fg">
+                            <label>Cover Image <span class="req">*</span></label>
+                            <div class="drop-zone image-dz" id="img-drop">
+                                <input type="file" id="song-image-file" accept="image/*" required>
+                                <div class="dz-body">
+                                    <i class="fas fa-image"></i>
+                                    <p>Click or drag image here<br><strong>JPG, PNG, WEBP</strong></p>
+                                </div>
+                            </div>
+                            <div class="img-preview-wrap" id="image-preview">
+                                <img src="" alt="Preview" id="preview-img">
+                                <p id="img-name"></p>
+                            </div>
+                        </div>
+                        <div class="fg full">
+                            <label>Audio Files <span class="req">*</span></label>
+                            <div class="drop-zone audio-dz" id="audio-drop">
+                                <input type="file" id="song-url-file" accept="audio/*" multiple required>
+                                <div class="dz-body">
+                                    <i class="fas fa-headphones"></i>
+                                    <p>Click or drag audio files here<br><strong>MP3, WAV, FLAC, M4A</strong></p>
+                                </div>
+                            </div>
+                            <div id="audio-badge-wrap"></div>
+                        </div>
+                        <div class="fg full">
+                            <button type="submit" class="btn-submit-song" id="submit-btn">
+                                <i class="fas fa-plus-circle"></i> Add Song to Library
+                            </button>
+                            <div id="save-status"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ── INVENTORY PANEL ── -->
+        <div class="panel panel-inv" id="inventory-panel">
+            <div class="panel-header">
+                <div class="panel-title"><i class="fas fa-layer-group"></i> Current Inventory</div>
+                <span id="inv-count" style="font-size:12px;color:var(--muted);"></span>
+            </div>
+            <div class="panel-body" style="padding:0;">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr>
+                            <th>Cover</th><th>Title</th><th>Artist</th>
+                            <th>Genre</th><th></th>Category</th><th>Added</th><th>Action</th>
+                        </tr></thead>
+                        <tbody id="inventory-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── NOTIFICATIONS PANEL ── -->
+        <div class="panel panel-notif" id="notif-panel">
+            <div class="panel-header">
+                <div class="panel-title"><i class="fas fa-bell"></i> New Submission Notifications</div>
+                <span id="notif-count-label" style="font-size:12px;color:var(--muted);"></span>
+            </div>
+            <div class="panel-body" style="padding:0;">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr>
+                            <th>Date</th><th>Cover</th><th>Song Title</th>
+                            <th>Artist</th><th>Category</th><th>Audio File(s)</th>
+                            <th>Prev. Released</th><th>Action</th>
+                        </tr></thead>
+                        <tbody id="messages-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── RECORDS PANEL ── -->
+        <div class="panel panel-records" id="records-panel">
+            <div class="panel-header">
+                <div class="panel-title"><i class="fas fa-archive"></i> Order Records</div>
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <span id="records-count-label" style="font-size:12px;color:var(--muted);"></span>
+                    <button id="btn-delete-all-records" class="btn-delete" style="display:none;font-size:12px;padding:6px 14px;">
+                        <i class="fas fa-trash"></i> Delete All
+                    </button>
+                </div>
+            </div>
+            <div class="panel-body" style="padding:0;">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr>
+                            <th>Date</th><th>Cover</th><th>Song Title</th>
+                            <th>Artist</th><th>Category</th><th>Audio File(s)</th>
+                            <th>Prev. Released</th><th>Action</th>
+                        </tr></thead>
+                        <tbody id="records-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script src="seller.js"></script>
+<script>
+    // ── Category to Genre mapping for auto-organization ──
+    const categoryToGenre = {
+        'trending': 'Pop',
+        'new': 'Pop',
+        'dance': 'Electronic/Dance',
+        'hiphop': 'Hip-Hop/Rap',
+        'jazz': 'Jazz',
+        'rock': 'Rock',
+        'pop': 'Pop',
+        'reggae': 'Reggae',
+        'afrobeat': 'Afrobeat',
+        'rnb': 'R&B',
+        'soul': 'Soul',
+        'soundtrack': 'Soundtrack',
+        'lofi': 'Lo-Fi',
+        'classical': 'Classical',
+        'other': 'Other'
+    };
+
+    // ── Image drop zone preview ──
+    const imgInput   = document.getElementById('song-image-file');
+    const imgPreview = document.getElementById('image-preview');
+    const previewImg = document.getElementById('preview-img');
+    const imgName    = document.getElementById('img-name');
+    const imgDrop    = document.getElementById('img-drop');
+
+    imgInput.addEventListener('change', function () {
+        const file = this.files[0];
+        if (!file) { imgPreview.style.display = 'none'; return; }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            previewImg.src = e.target.result;
+            imgName.textContent = file.name;
+            imgPreview.style.display = 'flex';
+        };
+        reader.readAsDataURL(file);
+    });
+    ['dragover','dragleave','drop'].forEach(ev => {
+        imgDrop.addEventListener(ev, (e) => {
+            e.preventDefault();
+            imgDrop.classList.toggle('over', ev === 'dragover');
+        });
+    });
+
+    // ── Audio drop zone file count ──
+    const audioInput     = document.getElementById('song-url-file');
+    const audioBadgeWrap = document.getElementById('audio-badge-wrap');
+    const audioDrop      = document.getElementById('audio-drop');
+
+    audioInput.addEventListener('change', function () {
+        const count = this.files.length;
+        audioBadgeWrap.innerHTML = count > 0
+            ? `<div class="audio-badge"><i class="fas fa-file-audio"></i> ${count} audio file${count>1?'s':''} selected</div>`
+            : '';
+    });
+    ['dragover','dragleave','drop'].forEach(ev => {
+        audioDrop.addEventListener(ev, (e) => {
+            e.preventDefault();
+            audioDrop.classList.toggle('over', ev === 'dragover');
+        });
+    });
+
+    // ── Auto-select genre when category changes ──
+    const categorySelect = document.getElementById('song-category');
+    const genreSelect = document.getElementById('song-genre');
+
+    if (categorySelect && genreSelect) {
+        categorySelect.addEventListener('change', function() {
+            const category = this.value;
+            if (categoryToGenre[category]) {
+                genreSelect.value = categoryToGenre[category];
+            }
+        });
+    }
+
+    // ── Sidebar smooth-scroll tab highlight ──
+    document.querySelectorAll('.sb-nav a[data-tab]').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            document.querySelectorAll('.sb-nav a').forEach(a => a.classList.remove('active'));
+            link.classList.add('active');
+            const target = document.querySelector(link.getAttribute('href'));
+            if (target) target.scrollIntoView({ behavior:'smooth', block:'start' });
+        });
+    });
+
+    // ── IndexedDB Viewer Functions ──
+    function openDatabase() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open('JubeMusicDB', 1);
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+            request.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains('songs')) {
+                    db.createObjectStore('songs', { keyPath: 'id', autoIncrement: true });
+                }
+            };
+        });
+    }
+
+    function getAllSongsFromDB() {
+        return new Promise((resolve, reject) => {
+            openDatabase().then(db => {
+                const transaction = db.transaction('songs', 'readonly');
+                const store = transaction.objectStore('songs');
+                const request = store.getAll();
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+                transaction.oncomplete = () => db.close();
+            }).catch(reject);
+        });
+    }
+
+    function escapeHTML(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    async function displayIndexedDB() {
+        const container = document.getElementById('indexeddb-viewer-container');
+        try {
+            const songs = await getAllSongsFromDB();
+            const users = JSON.parse(localStorage.getItem('jube_users') || '[]');
+            const currentSession = JSON.parse(localStorage.getItem('jube_session') || 'null');
+            const data = {
+                localStorage: {
+                    jube_users: users,
+                    jube_favorites: JSON.parse(localStorage.getItem('jube_favorites') || '[]'),
+                    jube_session: currentSession,
+                    jube_token: localStorage.getItem('jube_token') ? '(token)' : null
+                },
+                indexeddb_songs: songs
+            };
+            
+            // Render user list with delete buttons first, then show raw JSON
+            container.innerHTML = `
+                <div class="indexeddb-viewer">
+                    <h2><i class="fas fa-users"></i> User Management</h2>
+                    <div style="margin-bottom: 20px;">
+                        ${users.length === 0 ? '<div style="color: var(--text-dim);">No users in localStorage.</div>' : `
+                            <div style="overflow-x: auto;">
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <thead>
+                                        <tr style="border-bottom: 1px solid var(--border);">
+                                            <th style="padding: 12px; text-align: left; font-size: 13px; color: var(--text-dim); text-transform: uppercase;">Name</th>
+                                            <th style="padding: 12px; text-align: left; font-size: 13px; color: var(--text-dim); text-transform: uppercase;">Email</th>
+                                            <th style="padding: 12px; text-align: left; font-size: 13px; color: var(--text-dim); text-transform: uppercase;">Role</th>
+                                            <th style="padding: 12px; text-align: left; font-size: 13px; color: var(--text-dim); text-transform: uppercase;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${users.map(user => `
+                                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                                <td style="padding: 12px;">${escapeHTML(user.fname)} ${escapeHTML(user.lname)}</td>
+                                                <td style="padding: 12px;">${escapeHTML(user.email)}</td>
+                                                <td style="padding: 12px;"><span style="padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; background: ${user.role === 'admin' ? 'rgba(255,0,122,0.2)' : user.role === 'artist' ? 'rgba(168,85,247,0.2)' : 'rgba(0,255,163,0.2)'}; color: ${user.role === 'admin' ? '#ff007a' : user.role === 'artist' ? '#a855f7' : '#00ffa3'};">${escapeHTML(user.role)}</span></td>
+                                                <td style="padding: 12px;">
+                                                    <button class="btn-delete-user" data-user-id="${user.id}" data-user-name="${user.fname} ${user.lname}" ${currentSession && currentSession.id === user.id ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>
+                                                        <i class="fas fa-trash"></i> Delete
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `}
+                    </div>
+                    
+                    <h2 style="margin-top: 40px;"><i class="fas fa-database"></i> Raw IndexedDB & LocalStorage Data</h2>
+                    <pre>${escapeHTML(JSON.stringify(data, null, 2))}</pre>
+                </div>
+            `;
+            
+            // Attach delete event listeners
+            document.querySelectorAll('.btn-delete-user').forEach(btn => {
+                if (!btn.disabled) {
+                    btn.addEventListener('click', handleDeleteUser);
+                }
+            });
+        } catch (err) {
+            container.innerHTML = `
+                <div class="indexeddb-viewer">
+                    <h2><i class="fas fa-database"></i> IndexedDB & LocalStorage Data</h2>
+                    <div class="error">Failed to load data: ${escapeHTML(err.message)}</div>
+                </div>
+            `;
+            console.error(err);
+        }
+    }
+    
+    async function handleDeleteUser(e) {
+        const btn = e.currentTarget;
+        const userId = parseInt(btn.dataset.userId);
+        const userName = btn.dataset.userName;
+        
+        // Confirm deletion
+        if (!confirm(`Are you sure you want to permanently delete "${userName}"? This cannot be undone!`)) return;
+        
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+        
+        try {
+            // Try to delete from MySQL first if token exists
+            const token = localStorage.getItem('jube_token');
+            if (token) {
+                const res = await fetch('api/admin_delete_user.php', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ user_id: userId })
+                });
+                if (!res.ok) {
+                    const data = await res.json();
+                    alert(data.error || 'Failed to delete user from server.');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-trash"></i> Delete';
+                    return;
+                }
+            }
+            
+            // Always delete from localStorage
+            const users = JSON.parse(localStorage.getItem('jube_users') || '[]');
+            const updatedUsers = users.filter(u => u.id !== userId);
+            localStorage.setItem('jube_users', JSON.stringify(updatedUsers));
+            
+            // If we deleted the current user, log them out
+            const currentSession = JSON.parse(localStorage.getItem('jube_session') || 'null');
+            if (currentSession && currentSession.id === userId) {
+                localStorage.removeItem('jube_session');
+                localStorage.removeItem('jube_token');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Refresh the viewer
+            displayIndexedDB();
+            alert(`User "${userName}" deleted successfully!`);
+        } catch (err) {
+            console.error(err);
+            alert('Failed to delete user. Please try again.');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-trash"></i> Delete';
+        }
+    }
+
+    // Attach event listener
+    const indexeddbBtn = document.getElementById('btn-view-indexeddb');
+    if (indexeddbBtn) {
+        indexeddbBtn.addEventListener('click', displayIndexedDB);
+    }
+</script>
+</body>
+</html>

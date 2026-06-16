@@ -1,0 +1,135 @@
+body{
+    background-image: linear-gradient(rgba(26, 51, 0, 0.9), rgba(26, 51, 0, 0.9)),url(img/jube\ logo.png);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-attachment: fixed;
+    background-size: cover;
+}
+.top{
+text-align: center;
+justify-content: space-between;
+}
+ul {
+    justify-content: center;
+    list-style: none;
+    flex-basis: right;
+    display: flex;
+    max-width: 100%;
+    padding: 15px 15px;
+    margin-top: -35px;
+
+}
+
+.search-bar{
+    background-color: rgb(247, 253, 249);
+    display: flex;
+    padding: 2px 2px;
+    border-radius: 40px;
+    width: 750px;
+    height: 50px;
+    box-shadow: 0px 0px 10px orangered;
+    margin-left: 10px;
+    margin-top: -35px;
+}
+.search-bar .input{
+    background-color: transparent;
+    flex: 1;
+    border: 0px;
+    outline: none;
+    padding: 24px 20px;
+    font-size: 20px;
+    color: #004141
+    
+
+}
+
+::placeholder{
+    color:olivedrab;
+    padding: 2px 2px;
+}
+
+.search-bar button img{
+    width: 40px;
+}
+.search-bar button{
+    border-radius: 50px;
+    width: 60px;
+    height: 60px;
+    background-color:transparent;
+    cursor: pointer;
+    border: 0;
+}
+
+ *{
+            text-decoration: none;
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+            .navbar{
+                background-color: rgb(15, 2, 2);
+                box-shadow: 0px 0px 8px yellowgreen;
+                width: 100%;
+                height: 150px;
+                padding: 1rem 5%;
+            }
+
+.navbar .top .jube img{
+    width: 150px;
+    height: 150px;
+    border-radius: 200px;
+    padding: 15px 15px;
+    border: 0px;
+    background: transparent;
+    margin-top: -35px;
+}
+
+
+  .top{
+     display: flex;
+      align-items: center; 
+      justify-content: left;
+      padding: 20px 20px;
+            }
+            .navbar .top ul li a{
+    width: 50px;
+    height: 50px;
+    border-radius: 50px;
+    padding: 10px 10px;
+    border: 0px;
+    color: white;
+    box-shadow: 0px 0px 5px orangered;
+    margin: 2px;
+    
+}
+.head{
+                background-color: black;
+                box-shadow: 0px 0px 8px yellowgreen;
+                width: 100%;
+                height: 50px;
+                padding: 1rem 5%;
+
+}
+ .lin{
+     display: flex;
+      align-items: center; 
+      justify-content: left;
+      padding: 20px 20px;
+    }
+    
+    .head .lin ul li a{
+        color: white;
+        margin: 10px;
+        margin-left: 40px;
+    }
+    
+    .head .lin ul li a img{
+        width: 25px;
+        height: 25px;
+        margin-top: -2px;
+        border-radius: 10px;
+        margin-left: -10px;
+    }
+    .search-bar img{
+        border-radius: 50px;
+    }

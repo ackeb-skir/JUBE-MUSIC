@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Music — JUBE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --accent:   #00ffa3;
+            --accent2:  #a855f7;
+            --accent3:  #ff007a;
+            --bg:       #07080a;
+            --card:     rgba(255,255,255,0.03);
+            --border:   rgba(255,255,255,0.08);
+            --text:     #ffffff;
+            --muted:    #6b7280;
+            --glow:     rgba(0,255,163,0.25);
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* ── Animated bg particles ── */
+        .bg-canvas {
+            position: fixed; inset: 0; z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ── Top nav ── */
+        .topnav {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 100;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px;
+            height: 64px;
+            background: rgba(7,8,10,0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        .topnav-logo {
+            display: flex; align-items: center; gap: 12px;
+            text-decoration: none;
+        }
+        .topnav-logo img {
+            width: 38px; height: 38px; border-radius: 50%;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 12px var(--glow);
+        }
+        .topnav-logo span {
+            font-size: 20px; font-weight: 900;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .topnav-links { display: flex; align-items: center; gap: 8px; }
+        .topnav-links a {
+            color: #9ca3af; text-decoration: none;
+            font-size: 14px; font-weight: 500;
+            padding: 7px 16px; border-radius: 50px;
+            transition: 0.2s;
+        }
+        .topnav-links a:hover { color: var(--accent); background: rgba(0,255,163,0.07); }
+        .topnav-links a.active {
+            color: #000; background: var(--accent); font-weight: 700;
+        }
+
+        /* ── Page shell ── */
+        .page {
+            position: relative; z-index: 1;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding-top: 64px;
+        }
+
+        /* ── Left panel ── */
+        .left-panel {
+            position: sticky; top: 64px;
+            height: calc(100vh - 64px);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 60px 50px;
+            overflow: hidden;
+        }
+
+        .cover-showcase {
+            position: relative;
+            width: 280px; height: 280px;
+            margin-bottom: 40px;
+        }
+        .cover-ring {
+            position: absolute; inset: -16px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: linear-gradient(var(--bg), var(--bg)) padding-box,
+                        conic-gradient(var(--accent), var(--accent2), var(--accent3), var(--accent)) border-box;
+            animation: spin 6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .cover-img-wrap {
+            width: 100%; height: 100%;
+            border-radius: 28px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 40px var(--glow);
+        }
+        .cover-img-wrap img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: 0.5s ease;
+        }
+        .cover-img-wrap .cover-placeholder {
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #0d0221, #1a0636);
+            gap: 14px;
+        }
+        .cover-img-wrap .cover-placeholder i {
+            font-size: 64px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .cover-img-wrap .cover-placeholder p {
+            color: var(--muted); font-size: 14px;
+        }
+
+        /* Vinyl record effect when song is chosen */
+        .vinyl-disc {
+            position: absolute; bottom: -20px; right: -20px;
+            width: 90px; height: 90px;
+            border-radius: 50%;
+            background: repeating-radial-gradient(circle, #1a1a1a, #1a1a1a 3px, #111 3px, #111 6px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .vinyl-disc::after {
+            content: '';
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--glow);
+        }
+
+        /* Left panel text */
+        .left-title {
+            font-size: 32px; font-weight: 900;
+            text-align: center; line-height: 1.2;
+            margin-bottom: 14px;
+        }
+        .left-title span {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .left-desc {
+            color: var(--muted); text-align: center;
+            font-size: 15px; line-height: 1.6; max-width: 320px;
+        }
+
+        /* Steps indicator */
+        .steps {
+            display: flex; gap: 8px; margin-top: 36px;
+        }
+        .step-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--border);
+            transition: 0.4s;
+        }
+        .step-dot.active {
+            width: 28px; border-radius: 4px;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--glow);
+        }
+        .step-dot.done {
+            background: var(--accent2);
+        }
+
+        /* ── Right panel / form ── */
+        .right-panel {
+            padding: 60px 60px 80px;
+            overflow-y: auto;
+            border-left: 1px solid var(--border);
+        }
+
+        .form-header { margin-bottom: 36px; }
+        .form-header h1 {
+            font-size: 28px; font-weight: 900; margin-bottom: 6px;
+        }
+        .form-header h1 i { color: var(--accent); margin-right: 8px; }
+        .form-header p { color: var(--muted); font-size: 14px; }
+
+        /* Step sections */
+        .form-step {
+            display: none;
+            animation: fadeUp 0.4s ease;
+        }
+        .form-step.active { display: block; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-label {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
+            text-transform: uppercase; color: var(--accent);
+            background: rgba(0,255,163,0.08);
+            padding: 5px 12px; border-radius: 50px;
+            margin-bottom: 20px;
+        }
+
+        /* Input groups */
+        .fg { margin-bottom: 20px; }
+        .fg label {
+            display: block; font-size: 12px; font-weight: 700;
+            color: #9ca3af; text-transform: uppercase;
+            letter-spacing: 0.6px; margin-bottom: 8px;
+        }
+        .fg label .req { color: var(--accent3); margin-left: 2px; }
+
+        .input-wrap { position: relative; }
+        .input-wrap i.icon {
+            position: absolute; left: 16px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted); font-size: 15px; pointer-events: none;
+        }
+        .input-wrap input,
+        .input-wrap select {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px 14px 44px;
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+            appearance: none;
+        }
+        .input-wrap input:focus,
+        .input-wrap select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0,255,163,0.12);
+            background: rgba(255,255,255,0.06);
+        }
+        .input-wrap input::placeholder { color: #3d4451; }
+        .input-wrap select option { background: #0e0e10; color: #fff; }
+
+        .fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        /* ── Drop zones ── */
+        .drop-zone {
+            position: relative;
+            border: 2px dashed var(--border);
+            border-radius: 18px;
+            padding: 32px 20px;
+            text-align: center;
+            background: rgba(255,255,255,0.02);
+            cursor: pointer;
+            transition: 0.3s;
+            overflow: hidden;
+        }
+        .drop-zone::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at 50% 100%, rgba(0,255,163,0.06), transparent 70%);
+            opacity: 0; transition: 0.3s;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(0,255,163,0.04);
+        }
+        .drop-zone:hover::before, .drop-zone.dragover::before { opacity: 1; }
+
+        .drop-zone input[type="file"] {
+            position: absolute; inset: 0;
+            opacity: 0; cursor: pointer; width: 100%; height: 100%;
+        }
+
+        .dz-icon {
+            font-size: 38px; margin-bottom: 10px;
+            display: block;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .dz-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .dz-sub { font-size: 12px; color: var(--muted); }
+        .dz-sub strong { color: var(--accent); }
+
+        /* Cover image preview inside drop zone */
+        .dz-preview-cover {
+            display: none;
+            position: relative;
+        }
+        .dz-preview-cover img {
+            width: 120px; height: 120px;
+            border-radius: 14px; object-fit: cover;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 20px var(--glow);
+            margin: 0 auto 10px;
+            display: block;
+        }
+        .dz-preview-cover .dz-filename {
+            font-size: 13px; color: var(--accent); font-weight: 600;
+        }
+        .dz-preview-cover .dz-change {
+            font-size: 12px; color: var(--muted); margin-top: 4px;
+        }
+
+        /* Audio file list */
+        .audio-list {
+            margin-top: 12px;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .audio-item {
+            display: flex; align-items: center; gap: 10px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 10px; padding: 10px 14px;
+            font-size: 13px;
+        }
+        .audio-item i { color: var(--accent2); font-size: 16px; flex-shrink: 0; }
+        .audio-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .audio-item .audio-size { color: var(--muted); font-size: 11px; margin-left: auto; flex-shrink: 0; }
+
+        /* Radio toggle */
+        .radio-toggle {
+            display: flex; gap: 10px; margin-top: 4px;
+        }
+        .radio-toggle label {
+            flex: 1; position: relative;
+            display: flex; align-items: center; justify-content: center;
+            gap: 8px; padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer; transition: 0.3s;
+            font-size: 14px; font-weight: 600;
+            color: var(--muted);
+            text-transform: none; letter-spacing: 0;
+        }
+        .radio-toggle label:has(input:checked) {
+            border-color: var(--accent);
+            background: rgba(0,255,163,0.07);
+            color: var(--accent);
+            box-shadow: 0 0 14px rgba(0,255,163,0.15);
+        }
+        .radio-toggle input[type="radio"] { display: none; }
+
+        /* Navigation buttons */
+        .step-nav {
+            display: flex; gap: 12px; margin-top: 28px;
+        }
+        .btn-back {
+            flex: 1; padding: 14px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: var(--text); font-family: 'Outfit', sans-serif;
+            font-size: 15px; font-weight: 600;
+            cursor: pointer; transition: 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-back:hover { background: rgba(255,255,255,0.09); }
+
+        .btn-next {
+            flex: 2; padding: 14px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), #00cc82);
+            border: none;
+            color: #000; font-family: 'Outfit', sans-serif;
+            font-size: 15px; font-weight: 800;
+            cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 4px 20px rgba(0,255,163,0.3);
+        }
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,255,163,0.45);
+        }
+        .btn-next:disabled {
+            opacity: 0.4; cursor: not-allowed; transform: none;
+        }
+
+        .btn-submit {
+            flex: 2; padding: 14px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent2), #7c3aed);
+            border: none;
+            color: #fff; font-family: 'Outfit', sans-serif;
+            font-size: 15px; font-weight: 800;
+            cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 4px 20px rgba(168,85,247,0.3);
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(168,85,247,0.5);
+        }
+
+        /* Error text */
+        .field-error {
+            color: var(--accent3);
+            font-size: 12px; margin-top: 6px; display: none;
+        }
+        .field-error.show { display: block; }
+
+        /* ── Success screen ── */
+        .success-screen {
+            display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 60px 40px;
+            animation: fadeUp 0.5s ease;
+        }
+        .success-screen.show { display: flex; }
+        .success-icon {
+            width: 100px; height: 100px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #00cc82);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 48px; color: #000;
+            box-shadow: 0 0 40px var(--glow), 0 0 80px rgba(0,255,163,0.2);
+            margin-bottom: 28px;
+            animation: pulse-glow 2s ease infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 30px var(--glow); }
+            50%       { box-shadow: 0 0 60px rgba(0,255,163,0.5); }
+        }
+        .success-screen h2 {
+            font-size: 28px; font-weight: 900; margin-bottom: 10px;
+        }
+        .success-screen p {
+            color: var(--muted); font-size: 15px; line-height: 1.7;
+            max-width: 340px; margin-bottom: 32px;
+        }
+        .success-screen p strong { color: var(--accent); }
+        .btn-again {
+            padding: 14px 36px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--border);
+            color: #fff; font-family: 'Outfit', sans-serif;
+            font-size: 15px; font-weight: 700;
+            cursor: pointer; transition: 0.2s;
+            text-decoration: none; display: inline-block;
+        }
+        .btn-again:hover { background: rgba(255,255,255,0.1); }
+
+        /* Notice bar */
+        .notice-bar {
+            margin-top: 24px;
+            display: flex; gap: 12px; align-items: flex-start;
+            background: rgba(168,85,247,0.07);
+            border: 1px solid rgba(168,85,247,0.2);
+            border-radius: 14px; padding: 14px 18px;
+        }
+        .notice-bar i { color: var(--accent2); font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+        .notice-bar p { color: #9ca3af; font-size: 13px; line-height: 1.6; }
+        .notice-bar p strong { color: var(--accent2); }
+
+        /* scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .page { grid-template-columns: 1fr; }
+            .left-panel { display: none; }
+            .right-panel { padding: 40px 28px 80px; }
+            .topnav { padding: 0 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Animated background canvas -->
+<canvas class="bg-canvas" id="bgCanvas"></canvas>
+
+<!-- Top nav -->
+<nav class="topnav">
+    <a href="index.html" class="topnav-logo">
+        <img src="img/jub.jpg" alt="JUBE">
+        <span>JUBE</span>
+    </a>
+    <div class="topnav-links">
+        <a href="index.html">Home</a>
+        <a href="music.html">Library</a>
+        <a href="Artist.html">Artists</a>
+        <a href="upload.html" class="active">Upload</a>
+    </div>
+</nav>
+
+<div class="page">
+
+    <!-- ── LEFT PANEL ── -->
+    <aside class="left-panel">
+        <div class="cover-showcase">
+            <div class="cover-ring"></div>
+            <div class="cover-img-wrap" id="left-cover-wrap">
+                <div class="cover-placeholder" id="cover-placeholder">
+                    <i class="fas fa-compact-disc fa-spin"></i>
+                    <p>Your cover art here</p>
+                </div>
+                <img id="left-cover-img" src="" alt="Cover" style="display:none;">
+            </div>
+            <div class="vinyl-disc"></div>
+        </div>
+
+        <h2 class="left-title">Share Your<br><span>Sound with</span><br>the World</h2>
+        <p class="left-desc">Submit your music for review. Reach thousands of listeners on JUBE within days.</p>
+
+        <div class="steps" id="step-dots">
+            <div class="step-dot active" id="dot-1"></div>
+            <div class="step-dot" id="dot-2"></div>
+            <div class="step-dot" id="dot-3"></div>
+        </div>
+    </aside>
+
+    <!-- ── RIGHT PANEL ── -->
+    <main class="right-panel">
+
+        <!-- Form header -->
+        <div class="form-header">
+            <h1><i class="fas fa-cloud-arrow-up"></i> Submit Your Song</h1>
+            <p>Fill in all required fields — we'll review and publish within 2–3 days.</p>
+        </div>
+
+        <form id="upload-form" novalidate>
+
+            <!-- ── STEP 1: Song Info ── -->
+            <div class="form-step active" id="step-1">
+                <div class="step-label"><i class="fas fa-info-circle"></i> Step 1 of 3 — Song Details</div>
+
+                <div class="fg-row">
+                    <div class="fg">
+                        <label for="song-title">Song Title <span class="req">*</span></label>
+                        <div class="input-wrap">
+                            <i class="icon fas fa-music"></i>
+                            <input type="text" id="song-title" placeholder="e.g. Special" required>
+                        </div>
+                        <p class="field-error" id="err-title">Please enter the song title.</p>
+                    </div>
+                    <div class="fg">
+                        <label for="song-artist">Artist Name <span class="req">*</span></label>
+                        <div class="input-wrap">
+                            <i class="icon fas fa-microphone"></i>
+                            <input type="text" id="song-artist" placeholder="e.g. Acke B-skir" required>
+                        </div>
+                        <p class="field-error" id="err-artist">Please enter the artist name.</p>
+                    </div>
+                </div>
+
+                <div class="fg">
+                    <label for="song-category">Category <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <i class="icon fas fa-layer-group"></i>
+                        <select id="song-category" required>
+                            <option value="" disabled selected>Choose a category…</option>
+                            <option value="trending">🔥 Trending</option>
+                            <option value="new">✨ New Releases</option>
+                            <option value="dance">💃 Dance/Electronic</option>
+                            <option value="hiphop">🎤 Hip-Hop/Rap</option>
+                            <option value="jazz">🎷 Jazz</option>
+                            <option value="rock">🎸 Rock</option>
+                            <option value="pop">🎵 Pop</option>
+                            <option value="reggae">🇯🇲 Reggae</option>
+                            <option value="afrobeat">🌍 Afrobeat</option>
+                            <option value="rnb">💔 R&B</option>
+                            <option value="soul">🎭 Soul</option>
+                            <option value="soundtrack">🎬 Soundtracks</option>
+                            <option value="lofi">🎵 Lo-Fi</option>
+                            <option value="classical">🎹 Classical</option>
+                            <option value="other">🎶 Other</option>
+                        </select>
+                    </div>
+                    <p class="field-error" id="err-category">Please select a category.</p>
+                </div>
+
+                <div class="fg">
+                    <label>Previously Released? <span class="req">*</span></label>
+                    <div class="radio-toggle">
+                        <label>
+                            <input type="radio" name="previously-released" value="yes" required>
+                            <i class="fas fa-check-circle"></i> Yes, it was released
+                        </label>
+                        <label>
+                            <input type="radio" name="previously-released" value="no">
+                            <i class="fas fa-star"></i> No, brand new
+                        </label>
+                    </div>
+                    <p class="field-error" id="err-released">Please select an option.</p>
+                </div>
+
+                <div class="step-nav">
+                    <button type="button" class="btn-next" id="btn-1-next">
+                        Continue <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── STEP 2: Cover Image ── -->
+            <div class="form-step" id="step-2">
+                <div class="step-label"><i class="fas fa-image"></i> Step 2 of 3 — Cover Image</div>
+
+                <div class="fg">
+                    <label>Cover Art <span class="req">*</span></label>
+                    <div class="drop-zone" id="image-drop-zone">
+                        <input type="file" id="song-image-file" accept="image/*" required>
+                        <div id="dz-image-default">
+                            <i class="dz-icon fas fa-image"></i>
+                            <p class="dz-title">Drop your cover image here</p>
+                            <p class="dz-sub">or <strong>click to browse</strong> — JPG, PNG, WEBP</p>
+                        </div>
+                        <div class="dz-preview-cover" id="dz-image-preview">
+                            <img id="cover-preview-img" src="" alt="Cover Preview">
+                            <p class="dz-filename" id="cover-filename"></p>
+                            <p class="dz-change">Click to change</p>
+                        </div>
+                    </div>
+                    <p class="field-error" id="err-image">Please upload a cover image.</p>
+                </div>
+
+                <div class="notice-bar">
+                    <i class="fas fa-lightbulb"></i>
+                    <p>Use a square image (1:1 ratio) at least <strong>800×800px</strong> for best display quality across all devices.</p>
+                </div>
+
+                <div class="step-nav">
+                    <button type="button" class="btn-back" id="btn-2-back">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button type="button" class="btn-next" id="btn-2-next">
+                        Continue <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── STEP 3: Audio Files ── -->
+            <div class="form-step" id="step-3">
+                <div class="step-label"><i class="fas fa-headphones"></i> Step 3 of 3 — Audio Files</div>
+
+                <div class="fg">
+                    <label>Audio File(s) <span class="req">*</span></label>
+                    <div class="drop-zone" id="audio-drop-zone">
+                        <input type="file" id="song-url-file" accept="audio/*" multiple required>
+                        <i class="dz-icon fas fa-waveform-lines"></i>
+                        <p class="dz-title">Drop your audio files here</p>
+                        <p class="dz-sub">or <strong>click to browse</strong> — MP3, WAV, FLAC, M4A</p>
+                    </div>
+                    <div class="audio-list" id="audio-list"></div>
+                    <p class="field-error" id="err-audio">Please select at least one audio file.</p>
+                </div>
+
+                <div class="notice-bar" style="margin-top:0; margin-bottom:4px;">
+                    <i class="fas fa-clock"></i>
+                    <p>Submissions are reviewed by our team. This typically takes <strong>2–3 days</strong> before your track goes live.</p>
+                </div>
+
+                <div class="step-nav">
+                    <button type="button" class="btn-back" id="btn-3-back">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button type="submit" class="btn-submit" id="btn-submit">
+                        <i class="fas fa-paper-plane"></i> Submit for Review
+                    </button>
+                </div>
+            </div>
+
+        </form>
+
+        <!-- ── Success screen ── -->
+        <div class="success-screen" id="success-screen">
+            <div class="success-icon"><i class="fas fa-check"></i></div>
+            <h2>Song Submitted! 🎉</h2>
+            <p>Your track has been sent to the admin for review.<br>
+                It will be published within <strong>2–3 days</strong>.<br>
+                Thank you for sharing your music with JUBE.</p>
+            <a href="index.html" class="btn-again">Back to Home</a>
+        </div>
+
+    </main>
+</div>
+
+<script>
+// ── Background particle canvas ──────────────────────────────────────
+(function () {
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+
+    function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const COLORS = ['rgba(0,255,163,', 'rgba(168,85,247,', 'rgba(255,0,122,'];
+    for (let i = 0; i < 60; i++) {
+        particles.push({
+            x: Math.random() * 1000,
+            y: Math.random() * 1000,
+            r: Math.random() * 1.5 + 0.3,
+            dx: (Math.random() - 0.5) * 0.3,
+            dy: (Math.random() - 0.5) * 0.3,
+            c: COLORS[Math.floor(Math.random() * COLORS.length)],
+            a: Math.random() * 0.6 + 0.1
+        });
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.c + p.a + ')';
+            ctx.fill();
+            p.x += p.dx; p.y += p.dy;
+            if (p.x < 0 || p.x > W) p.dx *= -1;
+            if (p.y < 0 || p.y > H) p.dy *= -1;
+        });
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ── Step navigation ──────────────────────────────────────────────────
+let currentStep = 1;
+const totalSteps = 3;
+
+function goToStep(n) {
+    document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-' + n).classList.add('active');
+
+    // Update dots
+    for (let i = 1; i <= totalSteps; i++) {
+        const dot = document.getElementById('dot-' + i);
+        dot.classList.remove('active', 'done');
+        if (i === n) dot.classList.add('active');
+        else if (i < n) dot.classList.add('done');
+    }
+    currentStep = n;
+    // Scroll form top
+    document.querySelector('.right-panel').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Step 1 → 2 ──
+document.getElementById('btn-1-next').addEventListener('click', () => {
+    let valid = true;
+    const title    = document.getElementById('song-title').value.trim();
+    const artist   = document.getElementById('song-artist').value.trim();
+    const category = document.getElementById('song-category').value;
+    const released = document.querySelector('input[name="previously-released"]:checked');
+
+    toggle('err-title',    !title);
+    toggle('err-artist',   !artist);
+    toggle('err-category', !category);
+    toggle('err-released', !released);
+    if (!title || !artist || !category || !released) return;
+
+    goToStep(2);
+});
+
+// ── Step 2 → 3 ──
+document.getElementById('btn-2-next').addEventListener('click', () => {
+    const imageFile = document.getElementById('song-image-file').files[0];
+    toggle('err-image', !imageFile);
+    if (!imageFile) return;
+    goToStep(3);
+});
+
+document.getElementById('btn-2-back').addEventListener('click', () => goToStep(1));
+document.getElementById('btn-3-back').addEventListener('click', () => goToStep(2));
+
+function toggle(id, show) {
+    const el = document.getElementById(id);
+    el.classList.toggle('show', show);
+}
+
+// ── Cover image preview ──────────────────────────────────────────────
+const imageInput    = document.getElementById('song-image-file');
+const dzDefault     = document.getElementById('dz-image-default');
+const dzPreview     = document.getElementById('dz-image-preview');
+const coverPreview  = document.getElementById('cover-preview-img');
+const coverFilename = document.getElementById('cover-filename');
+const leftCoverImg  = document.getElementById('left-cover-img');
+const leftPlaceholder = document.getElementById('cover-placeholder');
+
+imageInput.addEventListener('change', function () {
+    const file = this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const src = e.target.result;
+        // Drop zone preview
+        coverPreview.src = src;
+        coverFilename.textContent = file.name;
+        dzDefault.style.display = 'none';
+        dzPreview.style.display = 'block';
+        // Left panel cover art
+        leftCoverImg.src = src;
+        leftCoverImg.style.display = 'block';
+        leftPlaceholder.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+});
+
+// Drag-over styling for image zone
+const imageDz = document.getElementById('image-drop-zone');
+imageDz.addEventListener('dragover', (e) => { e.preventDefault(); imageDz.classList.add('dragover'); });
+imageDz.addEventListener('dragleave', () => imageDz.classList.remove('dragover'));
+imageDz.addEventListener('drop', () => imageDz.classList.remove('dragover'));
+
+// ── Audio file list ──────────────────────────────────────────────────
+const audioInput = document.getElementById('song-url-file');
+const audioList  = document.getElementById('audio-list');
+const audioDz    = document.getElementById('audio-drop-zone');
+
+audioInput.addEventListener('change', function () {
+    renderAudioList(this.files);
+});
+
+audioDz.addEventListener('dragover', (e) => { e.preventDefault(); audioDz.classList.add('dragover'); });
+audioDz.addEventListener('dragleave', () => audioDz.classList.remove('dragover'));
+audioDz.addEventListener('drop', () => audioDz.classList.remove('dragover'));
+
+function renderAudioList(files) {
+    if (!files || files.length === 0) { audioList.innerHTML = ''; return; }
+    audioList.innerHTML = Array.from(files).map(f => `
+        <div class="audio-item">
+            <i class="fas fa-file-audio"></i>
+            <span>${f.name}</span>
+            <span class="audio-size">${formatBytes(f.size)}</span>
+        </div>
+    `).join('');
+}
+
+function formatBytes(b) {
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+    return (b / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+// ── Form submission ──────────────────────────────────────────────────
+document.getElementById('upload-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const title    = document.getElementById('song-title').value.trim();
+    const artist   = document.getElementById('song-artist').value.trim();
+    const category = document.getElementById('song-category').value;
+    const imageFile = imageInput.files[0];
+    const audioFiles = audioInput.files;
+    const released = document.querySelector('input[name="previously-released"]:checked');
+
+    // Final guard
+    toggle('err-audio', audioFiles.length === 0);
+    if (!audioFiles.length) return;
+
+    const btn = document.getElementById('btn-submit');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting…';
+
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-US', {
+            year: 'numeric', month: 'short', day: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+        });
+        const categoryLabel = category === 'trending' ? 'Trending Music' : 'New Release';
+        const audioNames = Array.from(audioFiles).map(f => f.name).join(', ');
+
+        const orderDetails =
+            `<strong>🎵 ${title}</strong> by <em>${artist}</em><br>` +
+            `Category: ${categoryLabel}<br>` +
+            `Audio: ${audioNames}<br>` +
+            `Previously Released: ${released.value === 'yes' ? 'Yes' : 'No'}`;
+
+        const notification = {
+            id: Date.now(),
+            date: dateStr,
+            location: 'Upload Form',
+            items: orderDetails,
+            total: `${audioFiles.length} file(s)`,
+            status: 'new',
+            songData: {
+                title, artist, category,
+                image: ev.target.result,
+                audioFileNames: Array.from(audioFiles).map(f => f.name),
+                previouslyReleased: released.value
+            }
+        };
+
+        let messages = JSON.parse(localStorage.getItem('glowmart_messages') || '[]');
+        messages.push(notification);
+        localStorage.setItem('glowmart_messages', JSON.stringify(messages));
+
+        // Show success screen
+        document.getElementById('upload-form').style.display = 'none';
+        document.getElementById('success-screen').classList.add('show');
+        document.querySelector('.form-header').style.display = 'none';
+    };
+    reader.readAsDataURL(imageFile);
+});
+</script>
+</body>
+</html>

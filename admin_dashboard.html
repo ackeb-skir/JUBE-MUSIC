@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JUBE — Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00ffa3;
+            --secondary: #a855f7;
+            --accent: #ff007a;
+            --bg-dark: #08090a;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --danger: #ff4d6d;
+            --success: #00ffa3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        .back-link {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .users-table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .users-table th {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-dim);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .users-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #000;
+            overflow: hidden;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-name {
+            font-weight: 600;
+        }
+
+        .user-email {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .role-badge.admin {
+            background: rgba(255, 0, 122, 0.2);
+            color: var(--accent);
+        }
+
+        .role-badge.artist {
+            background: rgba(168, 85, 247, 0.2);
+            color: var(--secondary);
+        }
+
+        .role-badge.regular {
+            background: rgba(0, 255, 163, 0.2);
+            color: var(--primary);
+        }
+
+        .suspended-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(255, 77, 109, 0.2);
+            color: var(--danger);
+            text-transform: uppercase;
+        }
+
+        .btn-suspend {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-suspend.suspend {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-suspend.suspend:hover {
+            background: #e03d58;
+        }
+
+        .btn-suspend.unsuspend {
+            background: var(--success);
+            color: #000;
+        }
+
+        .btn-suspend.unsuspend:hover {
+            background: #00d98c;
+        }
+
+        .btn-delete-user {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,77,109,0.3);
+            background: rgba(255,77,109,0.1);
+            color: #ff4d6d;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-delete-user:hover:not(:disabled) {
+            background: rgba(255,77,109,0.2);
+        }
+
+        .btn-delete-user:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading, .error {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+            font-size: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .users-table-container {
+                overflow-x: auto;
+            }
+
+            .users-table th,
+            .users-table td {
+                padding: 12px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-users-cog"></i> Admin Dashboard</h1>
+            <div style="display: flex; gap: 20px;">
+                <a href="add_song.html" class="back-link"><i class="fas fa-music"></i> Manage Songs</a>
+                <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <div class="number" id="stat-total">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Regular Users</h3>
+                <div class="number" id="stat-regular">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Artists</h3>
+                <div class="number" id="stat-artist">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Admins</h3>
+                <div class="number" id="stat-admin">0</div>
+            </div>
+        </div>
+
+        <div class="users-table-container" id="users-container">
+            <div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading users…</div>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is admin
+        const session = JSON.parse(localStorage.getItem('jube_session') || 'null');
+        if (!session || session.role !== 'admin') {
+            alert('Access denied. You must be an admin to view this page.');
+            window.location.href = 'index.html';
+        }
+
+        // Load users
+        async function loadUsers() {
+            const container = document.getElementById('users-container');
+            let users = [];
+            let usingOffline = false;
+            
+            try {
+                const token = localStorage.getItem('jube_token');
+                const res = await fetch('api/get_users.php', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    users = data.users;
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (err) {
+                // Offline mode: use localStorage
+                usingOffline = true;
+                users = JSON.parse(localStorage.getItem('jube_users') || '[]');
+            }
+
+            // Update stats
+            document.getElementById('stat-total').textContent = users.length;
+            document.getElementById('stat-regular').textContent = users.filter(u => u.role === 'regular').length;
+            document.getElementById('stat-artist').textContent = users.filter(u => u.role === 'artist').length;
+            document.getElementById('stat-admin').textContent = users.filter(u => u.role === 'admin').length;
+
+            // Render table
+            container.innerHTML = `
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody">
+                        ${users.map(user => {
+                            const initials = (user.fname[0] + user.lname[0]).toUpperCase();
+                            const avatarImg = user.avatar ? `<img src="${user.avatar}" alt="${user.fname}">` : initials;
+                            const isCurrentUser = session && session.id === user.id;
+                            return `
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <div class="user-avatar">${avatarImg}</div>
+                                            <div class="user-name">${user.fname} ${user.lname}</div>
+                                        </div>
+                                    </td>
+                                    <td><span class="user-email">${user.email}</span></td>
+                                    <td><span class="role-badge ${user.role}">${user.role}</span></td>
+                                    <td>
+                                        ${user.suspended ? '<span class="suspended-badge">Suspended</span>' : 'Active'}
+                                    </td>
+                                    <td>${user.created_at ? new Date(user.created_at).toLocaleDateString() : 'N/A'}</td>
+                                    <td style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                        <button 
+                                            class="btn-suspend ${user.suspended ? 'unsuspend' : 'suspend'}"
+                                            data-user-id="${user.id}"
+                                            data-suspend="${!user.suspended}"
+                                            data-offline="${usingOffline}"
+                                        >
+                                            ${user.suspended ? 'Unsuspend' : 'Suspend'}
+                                        </button>
+                                        <button 
+                                            class="btn-delete-user"
+                                            data-user-id="${user.id}"
+                                            data-user-name="${user.fname} ${user.lname}"
+                                            ${isCurrentUser ? 'disabled' : ''}
+                                        >
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            // Attach event listeners to suspend buttons
+            document.querySelectorAll('.btn-suspend').forEach(btn => {
+                btn.addEventListener('click', handleSuspendToggle);
+            });
+
+            // Attach event listeners to delete buttons
+            document.querySelectorAll('.btn-delete-user').forEach(btn => {
+                if (!btn.disabled) {
+                    btn.addEventListener('click', handleDeleteUser);
+                }
+            });
+        }
+
+        async function handleSuspendToggle(e) {
+            const btn = e.currentTarget;
+            const userId = parseInt(btn.dataset.userId);
+            const suspend = btn.dataset.suspend === 'true';
+            const isOffline = btn.dataset.offline === 'true';
+
+            // Confirm action
+            const confirmMsg = suspend 
+                ? 'Are you sure you want to suspend this user?'
+                : 'Are you sure you want to unsuspend this user?';
+
+            if (!confirm(confirmMsg)) return;
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`;
+
+            try {
+                if (isOffline) {
+                    // Offline mode: update localStorage
+                    const users = JSON.parse(localStorage.getItem('jube_users') || '[]');
+                    const updatedUsers = users.map(u => {
+                        if (u.id === userId) {
+                            return { ...u, suspended: suspend };
+                        }
+                        return u;
+                    });
+                    localStorage.setItem('jube_users', JSON.stringify(updatedUsers));
+                    loadUsers(); // Refresh the table
+                } else {
+                    const token = localStorage.getItem('jube_token');
+                    const res = await fetch('api/toggle_suspend.php', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            user_id: userId,
+                            suspend: suspend
+                        })
+                    });
+
+                    if (res.ok) {
+                        loadUsers(); // Refresh the table
+                    } else {
+                        const data = await res.json();
+                        alert(data.error || 'Action failed');
+                        btn.disabled = false;
+                        btn.innerHTML = suspend ? 'Suspend' : 'Unsuspend';
+                    }
+                }
+            } catch (err) {
+                alert('Failed to perform action');
+                btn.disabled = false;
+                btn.innerHTML = suspend ? 'Suspend' : 'Unsuspend';
+                console.error(err);
+            }
+        }
+
+        // Initial load
+        loadUsers();
+    </script>
+</body>
+</html>
